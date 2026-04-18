@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anigravity Labs | Manifeste</title>
+    <!-- On garde Cinzel pour les titres pour le côté prestige, Inter pour le corps -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Inter:wght@200;300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #050505;
+            --text-title: #ffffff;
+            --text-body: #d1d1d1;
+            --text-dim: #666666;
+            --accent-gold: #FFD700;
+            --accent-white: rgba(255, 255, 255, 0.3);
+            --transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        html {
+            scroll-behavior: smooth;
+            background-color: var(--bg-color);
+        }
+
+        body {
+            background-color: transparent;
+            color: var(--text-body);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Canvas Stellar Background */
+        #star-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            pointer-events: none;
+        }
+
+        /* Navigation & Progress */
+        nav {
+            position: fixed;
+            top: 50%;
+            right: 40px;
+            transform: translateY(-50%);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .scroll-progress-container {
+            width: 2px;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.05); /* Barre grise très discrète */
+            position: relative;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        #scroll-progress-bar {
+            width: 100%;
+            height: 0%;
+            background: var(--accent-gold);
+            position: absolute;
+            top: 0;
+            left: 0;
+            transition: height 0.1s ease-out;
+            box-shadow: 0 0 10px var(--accent-gold);
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: var(--accent-gold);
+            font-size: 0.75rem;
+            font-weight: 300;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+            transition: var(--transition);
+            opacity: 0.4;
+            padding: 5px 0;
+        }
+
+        nav a:hover {
+            opacity: 1;
+            color: #fff;
+            text-shadow: 0 0 10px #fff;
+        }
+
+        /* Sections Structure */
+        section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 4rem 10vw;
+            text-align: center;
+            position: relative;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Cinzel', serif;
+            color: var(--text-title);
+            text-transform: uppercase;
+            letter-spacing: 0.5em;
+        }
+
+        h1 {
+            font-size: clamp(3rem, 10vw, 7rem);
+            font-weight: 400;
+            letter-spacing: 1.2em;
+            margin-right: -1.2em;
+            text-shadow: 0 0 20px var(--accent-white);
+            animation: fadeIn 3s ease-out;
+        }
+
+        h2 {
+            font-size: clamp(1.5rem, 4vw, 2.5rem);
+            margin-bottom: 2rem;
+            opacity: 0.9;
+            text-shadow: 0 0 15px var(--accent-white);
+        }
+
+        .section-number {
+            display: block;
+            font-family: 'Cinzel', serif;
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            letter-spacing: 0.4em;
+            margin-bottom: 0.5rem;
+        }
+
+        p {
+            max-width: 650px;
+            font-size: clamp(1rem, 1.3vw, 1.15rem);
+            line-height: 1.9;
+            font-weight: 300;
+            color: var(--text-body);
+            opacity: 0.85;
+        }
+
+        /* Card System (La Méthode) */
+        .card-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            margin-top: 5rem;
+            justify-content: center;
+        }
+
+        .floating-card {
+            background: rgba(255, 255, 255, 0.01);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            border-radius: 20px;
+            padding: 2.5rem;
+            width: 240px;
+            min-height: 220px;
+            text-align: left;
+            transition: var(--transition);
+            animation: levitation 7s infinite ease-in-out;
+            cursor: pointer;
+            will-change: transform;
+        }
+
+        .floating-card:nth-child(1) { animation-delay: 0s; }
+        .floating-card:nth-child(2) { animation-delay: -2s; }
+        .floating-card:nth-child(3) { animation-delay: -4s; }
+
+        .floating-card:hover {
+            animation-play-state: paused;
+            transform: scale(1.04) translateY(-8px);
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        /* Hover Colors */
+        .floating-card:nth-child(1):hover { border-color: #fff; box-shadow: 0 10px 40px rgba(255, 255, 255, 0.1); }
+        .floating-card:nth-child(1):hover h3, .floating-card:nth-child(1):hover p { color: #fff; text-shadow: 0 0 10px #fff; opacity: 1; }
+
+        .floating-card:nth-child(2):hover { border-color: var(--accent-gold); box-shadow: 0 10px 40px rgba(255, 215, 0, 0.1); }
+        .floating-card:nth-child(2):hover h3, .floating-card:nth-child(2):hover p { color: var(--accent-gold); text-shadow: 0 0 10px var(--accent-gold); opacity: 1; }
+
+        .floating-card:nth-child(3):hover { border-color: #FF4D4D; box-shadow: 0 10px 40px rgba(255, 77, 77, 0.1); }
+        .floating-card:nth-child(3):hover h3, .floating-card:nth-child(3):hover p { color: #FF4D4D; text-shadow: 0 0 10px #FF4D4D; opacity: 1; }
+
+        .floating-card h3 {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            letter-spacing: 0.15em;
+            transition: var(--transition);
+        }
+
+        .floating-card p {
+            font-size: 0.9rem;
+            line-height: 1.6;
+            transition: var(--transition);
+        }
+
+        /* Footer */
+        footer {
+            padding: 6rem 0 3rem;
+            text-align: center;
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+        }
+
+        @keyframes levitation {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-25px); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 900px) {
+            nav { top: auto; bottom: 20px; right: 50%; transform: translateX(50%); flex-direction: column-reverse; }
+            .scroll-progress-container { width: 100px; height: 2px; }
+            #scroll-progress-bar { height: 100%; width: 0%; }
+            nav ul { flex-direction: row; }
+            nav a { writing-mode: horizontal-tb; transform: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="star-canvas"></canvas>
+
+    <nav>
+        <div class="scroll-progress-container">
+            <div id="scroll-progress-bar"></div>
+        </div>
+        <ul>
+            <li><a href="#hero">Start</a></li>
+            <li><a href="#vision">01. Vision</a></li>
+            <li><a href="#methode">02. Method</a></li>
+            <li><a href="#horizon">03. Horizon</a></li>
+        </ul>
+    </nav>
+
+    <section id="hero">
+        <h1>ANIGRAVITY</h1>
+        <p>L'art de coder sans le poids de la syntaxe.</p>
+    </section>
+
+    <section id="vision">
+        <span class="section-number">01</span>
+        <h2>La Vision</h2>
+        <p>
+            Anigravity n'est pas un outil, c'est une libération. Nous croyons que la pensée créative doit précéder la contrainte technique. En éliminant la friction de la syntaxe, nous permettons à l'idée de couler directement du cerveau vers le canevas digital.
+        </p>
+    </section>
+
+    <section id="methode">
+        <span class="section-number">02</span>
+        <h2>La Méthode</h2>
+        <p>
+            Le "VIB Coding" repose sur l'intuition et l'intention. Une structure cristalline qui émerge naturellement du vide, libérée des chaînes du langage.
+        </p>
+        
+        <div class="card-container">
+            <div class="floating-card">
+                <h3>Intuition</h3>
+                <p>Écouter la forme de l'idée avant qu'elle ne devienne code.</p>
+            </div>
+            <div class="floating-card">
+                <h3>Vitesse</h3>
+                <p>Créer à la vitesse de la pensée, sans obstacles chroniques.</p>
+            </div>
+            <div class="floating-card">
+                <h3>Pureté</h3>
+                <p>Une architecture qui respire, affranchie du superflu.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="horizon">
+        <span class="section-number">03</span>
+        <h2>L'Horizon</h2>
+        <p>
+            Le design du futur ne sera plus rigide, il sera fluide. Nous bâtissons un monde où la complexité est invisible, laissant place à une pureté d'interaction absolue.
+        </p>
+    </section>
+
+    <footer>
+        © 2026 ANIGRAVITY LABS — CODÉ PAR IA & INTENTION
+    </footer>
+
+    <script>
+        // --- 1. Gestion du Scroll Progress ---
+        const progressBar = document.getElementById('scroll-progress-bar');
+        
+        window.addEventListener('scroll', () => {
+            const windowHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const scrolled = (window.scrollY / windowHeight) * 100;
+            
+            // Adaptation Mobile (Horizontal vs Vertical)
+            if (window.innerWidth > 900) {
+                progressBar.style.height = scrolled + '%';
+                progressBar.style.width = '100%';
+            } else {
+                progressBar.style.width = scrolled + '%';
+                progressBar.style.height = '100%';
+            }
+        }, { passive: true });
+
+        // --- 2. Background Stellaire (Canvas) ---
+        const canvas = document.getElementById('star-canvas');
+        const ctx = canvas.getContext('2d');
+        let stars = [];
+        const starCount = 150;
+
+        function initStars() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            stars = [];
+            for (let i = 0; i < starCount; i++) {
+                stars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: Math.random() * 1.5,
+                    opacity: Math.random(),
+                    speed: Math.random() * 0.05 + 0.02
+                });
+            }
+        }
+
+        function drawStars() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            stars.forEach(s => {
+                ctx.fillStyle = `rgba(255, 255, 255, ${s.opacity})`;
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Mouvement lent vers le haut
+                s.y -= s.speed;
+                if (s.y < 0) s.y = canvas.height;
+            });
+            requestAnimationFrame(drawStars);
+        }
+
+        window.addEventListener('resize', initStars);
+        initStars();
+        drawStars();
+    </script>
+</body>
+</html>
